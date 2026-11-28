@@ -3,6 +3,7 @@ import { type ChangeEvent, type FC, useRef } from 'react';
 type ToolbarProps = {
   isExporting: boolean;
   canExport: boolean;
+  canCopy: boolean;
   onUpload: (file: File) => void;
   onClear: () => void;
   onCopyMarkdown: () => void;
@@ -63,6 +64,7 @@ const PrintIcon: FC<IconProps> = ({ className }) => (
 const Toolbar: FC<ToolbarProps> = ({
   isExporting,
   canExport,
+  canCopy,
   onUpload,
   onClear,
   onCopyMarkdown,
@@ -109,12 +111,12 @@ const Toolbar: FC<ToolbarProps> = ({
           onChange={handleFileChange}
         />
 
-        <button type="button" className="btn" onClick={onCopyMarkdown}>
+        <button type="button" className="btn" onClick={onCopyMarkdown} disabled={!canCopy}>
           <CopyIcon className="btn__ico" />
           Copy
         </button>
 
-        <button type="button" className="btn btn--quiet" onClick={onClear}>
+        <button type="button" className="btn btn--quiet" onClick={onClear} disabled={!canCopy}>
           <TrashIcon className="btn__ico" />
           Clear
         </button>
