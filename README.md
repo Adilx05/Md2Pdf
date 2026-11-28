@@ -17,6 +17,7 @@ Unlike screenshot-based converters, Md2Pdf builds a structured document and lays
 - A4 or Letter paper, portrait or landscape orientation
 - Adjustable margins, text size, and optional page numbers
 - Text-based PDF export with embedded fonts and document metadata
+- Unicode emoji rendering with an embedded Noto Emoji font
 - Standalone PNG/JPEG embedding with clear warnings for unsupported images
 - Local autosave for the document, file name, and page settings
 - Content clearing and word count display
@@ -32,6 +33,7 @@ Unlike screenshot-based converters, Md2Pdf builds a structured document and lays
 - **unified + remark-parse + remark-gfm** — structured Markdown document parsing
 - **pdfmake** — browser-based document layout and PDF generation
 - **JetBrains Mono** — embedded Unicode code font (SIL Open Font License)
+- **Noto Emoji** — embedded monochrome Unicode emoji font (SIL Open Font License)
 - **GitHub Actions** — automatic GitHub Pages deployment
 
 The PDF engine and its fonts are loaded only when the user exports a document.
@@ -63,6 +65,16 @@ The PDF engine and its fonts are loaded only when the user exports a document.
    ```bash
    npm run preview
    ```
+
+## Tests
+
+Run the emoji unit and real-PDF integration tests:
+
+```bash
+npm test
+```
+
+The suite covers simple emoji, flags, ZWJ sequences, skin-tone modifiers, keycaps, mixed inline text, headings, links, inline code, fenced code, and the generated PDF's emoji font usage.
 
 ## How the Document Engine Works
 
@@ -171,4 +183,4 @@ In this repo, `vite.config.ts` detects the repository name in CI (`GITHUB_REPOSI
 
 ## License
 
-No project license file has been defined for this repository yet. JetBrains Mono is distributed under the SIL Open Font License; its license is included at `src/assets/fonts/JetBrainsMono-OFL.txt`.
+No project license file has been defined for this repository yet. JetBrains Mono and Noto Emoji are distributed under the SIL Open Font License; their licenses are included at `src/assets/fonts/JetBrainsMono-OFL.txt` and `src/assets/fonts/NotoEmoji-OFL.txt`.
