@@ -3,6 +3,7 @@ import { type ChangeEvent, type FC, useRef } from 'react';
 type ToolbarProps = {
   isExporting: boolean;
   canExport: boolean;
+  canCopy: boolean;
   onUpload: (file: File) => void;
   onClear: () => void;
   onCopyMarkdown: () => void;
@@ -23,7 +24,7 @@ const BrandMark: FC = () => (
     <path d="M23 10v7h7" fill="none" stroke="#DE8325" strokeWidth="2" strokeLinejoin="round" />
     <path
       d="M14 24h10M14 28h7"
-      stroke="#3E5B37"
+      stroke="#3E5B38"
       strokeWidth="2"
       strokeLinecap="round"
     />
@@ -63,6 +64,7 @@ const PrintIcon: FC<IconProps> = ({ className }) => (
 const Toolbar: FC<ToolbarProps> = ({
   isExporting,
   canExport,
+  canCopy,
   onUpload,
   onClear,
   onCopyMarkdown,
@@ -109,12 +111,12 @@ const Toolbar: FC<ToolbarProps> = ({
           onChange={handleFileChange}
         />
 
-        <button type="button" className="btn" onClick={onCopyMarkdown}>
+        <button type="button" className="btn" onClick={onCopyMarkdown} disabled={!canCopy}>
           <CopyIcon className="btn__ico" />
           Copy
         </button>
 
-        <button type="button" className="btn btn--quiet" onClick={onClear}>
+        <button type="button" className="btn btn--quiet" onClick={onClear} disabled={!canCopy}>
           <TrashIcon className="btn__ico" />
           Clear
         </button>

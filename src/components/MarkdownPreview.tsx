@@ -1,12 +1,15 @@
-import type { FC, RefObject } from 'react';
+import type { FC } from 'react';
 import { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import type { DocumentSettings } from '../engine/types';
 import { parseFrontmatter } from '../utils/frontmatter';
+import PageSettings from './PageSettings';
 
 type MarkdownPreviewProps = {
   markdown: string;
-  previewRef: RefObject<HTMLElement>;
+  settings: DocumentSettings;
+  onSettingsChange: (settings: DocumentSettings) => void;
 };
 
 const EmptyGlyph: FC = () => (
@@ -17,7 +20,7 @@ const EmptyGlyph: FC = () => (
   </svg>
 );
 
-const MarkdownPreview: FC<MarkdownPreviewProps> = ({ markdown, previewRef }) => {
+const MarkdownPreview: FC<MarkdownPreviewProps> = ({ markdown, settings, onSettingsChange }) => {
   const { data, content } = useMemo(() => parseFrontmatter(markdown), [markdown]);
   const hasContent = content.trim().length > 0;
 
@@ -41,16 +44,13 @@ const MarkdownPreview: FC<MarkdownPreviewProps> = ({ markdown, previewRef }) => 
             <i className="live-dot" aria-hidden="true" />
             live
           </span>
+          <PageSettings settings={settings} onChange={onSettingsChange} />
         </div>
       </header>
 
       <div className="sheet">
         {hasContent ? (
-          <article
-            ref={previewRef}
-            className="sheet__body preview-content"
-            aria-label="Markdown preview"
-          >
+          <article className="sheet__body preview-content" aria-label="Markdown preview">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
           </article>
         ) : (

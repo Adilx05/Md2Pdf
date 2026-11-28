@@ -1,57 +1,111 @@
 # Md2Pdf
 
-Md2Pdf is a React + Vite application that runs in the browser and lets you edit Markdown with live preview, then export it as PDF.
+Md2Pdf is a React + Vite application that runs in the browser and lets you edit Markdown with live preview, then export it as a real, text-based PDF.
 
 ## Project Goal
 
-The goal of this project is to provide a **backend-free** workflow for writing Markdown, previewing it instantly, and generating a shareable PDF output. The app runs entirely on the client side.
+The goal of this project is to provide a **backend-free** document workflow for writing Markdown, previewing it instantly, configuring the page, and generating a shareable PDF. The app runs entirely on the client side.
+
+Unlike screenshot-based converters, Md2Pdf builds a structured document and lays it out with a PDF engine. Text remains selectable and searchable in the exported file.
 
 ## Features
 
 - Live Markdown editor with real-time preview
-- GFM (GitHub Flavored Markdown) support via `remark-gfm`
-- `.md` file upload (file picker or drag-and-drop)
+- GFM support via `remark-gfm`, including tables, task lists, strikethrough, autolinks, and footnotes
+- `.md` / `.markdown` file upload through a file picker or editor drag-and-drop
 - One-click copy to clipboard
-- One-click PDF export (browser-based)
+- A4 or Letter paper, portrait or landscape orientation
+- Adjustable margins, text size, and optional page numbers
+- Text-based PDF export with embedded fonts and document metadata
+- Standalone PNG/JPEG embedding with clear warnings for unsupported images
+- Local autosave for the document, file name, and page settings
 - Content clearing and word count display
-- GitHub Pages-compatible publishing support via Vite `base` config
+- Responsive desktop and mobile layouts
+- GitHub Pages-compatible publishing through Vite `base` configuration
 
 ## Tech Stack
 
-- **React 18** (UI)
-- **TypeScript** (type safety)
-- **Vite 5** (dev/build tooling)
-- **react-markdown** + **remark-gfm** (Markdown rendering)
-- **html2pdf.js** (preview-to-PDF conversion)
-- **gh-pages** (manual GitHub Pages deploy)
+- **React 18** — UI
+- **TypeScript** — type safety
+- **Vite 5** — development and production tooling
+- **react-markdown + remark-gfm** — live HTML preview
+- **unified + remark-parse + remark-gfm** — structured Markdown document parsing
+- **pdfmake** — browser-based document layout and PDF generation
+- **JetBrains Mono** — embedded Unicode code font (SIL Open Font License)
+- **GitHub Actions** — automatic GitHub Pages deployment
+
+The PDF engine and its fonts are loaded only when the user exports a document.
 
 ## Setup and Run
 
-> Node.js 18+ is recommended.
+> Node.js 20.19+ is recommended.
 
 1. Install dependencies:
 
-```bash
-npm install
-```
+   ```bash
+   npm install
+   ```
 
-2. Start development server:
+2. Start the development server:
 
-```bash
-npm run dev
-```
+   ```bash
+   npm run dev
+   ```
 
 3. Build for production:
 
-```bash
-npm run build
+   ```bash
+   npm run build
+   ```
+
+4. Preview the production build locally:
+
+   ```bash
+   npm run preview
+   ```
+
+## How the Document Engine Works
+
+```text
+Markdown + frontmatter
+        ↓
+MDAST document tree
+        ↓
+Block/inline PDF conversion
+        ↓
+pdfmake pagination and layout
+        ↓
+Text-based PDF download
 ```
 
-4. Preview production build locally:
+The main engine modules are:
 
-```bash
-npm run preview
-```
+- `src/engine/markdown.ts` — Markdown parsing
+- `src/engine/images.ts` — safe image loading and validation
+- `src/engine/convert.ts` — document styles, blocks, lists, tables, code, and footnotes
+- `src/engine/pdfmakeRuntime.ts` — browser PDF runtime and embedded fonts
+- `src/engine/export.ts` — PDF generation and download
+- `src/utils/storage.ts` — local workspace persistence
+
+Frontmatter fields such as `title`, `author`, `subject`, and `keywords` are used as PDF metadata. The frontmatter block itself is not rendered in the document.
+
+## PDF Page Setup
+
+Open **PDF page setup** in the preview toolbar to configure:
+
+- Paper size: A4 or Letter
+- Orientation: portrait or landscape
+- Margins: 8–28 mm
+- Body text size: 10, 11, or 12 pt
+- Page numbers: on or off
+
+These settings affect the exported PDF. The live preview remains a continuous content preview rather than a paginated WYSIWYG canvas.
+
+## Local Autosave
+
+The current Markdown, export file name, and page settings are saved to `localStorage` after a short delay. Refreshing the page restores the workspace.
+
+Nothing is uploaded to an application server. If browser storage is unavailable or full, the app still works for the current session, but autosave may not persist.
 
 ## `VITE_BASE_PATH` for GitHub Pages
 
@@ -76,51 +130,45 @@ If you see `GET https://<username>.github.io/src/main.tsx 404` in the browser co
 1. **Wrong URL was opened.**  
    The project page is usually: `https://<username>.github.io/<repo>/`  
    Example: `https://adilx05.github.io/Md2Pdf/`
+
 2. **Source files were published instead of `dist/`.**  
    Ensure your Pages source is the built output (`dist`) through GitHub Actions or `gh-pages -d dist`.
 
-In this repo, `vite.config.ts` detects the repository name in CI (`GITHUB_REPOSITORY`) and automatically sets `base` to `/<repo>/`. So even without `VITE_BASE_PATH`, project-page deploys still resolve paths correctly.
+In this repo, `vite.config.ts` detects the repository name in CI (`GITHUB_REPOSITORY`) and automatically sets `base` to `/<repo>/`. Project-page deploys therefore resolve paths correctly even without `VITE_BASE_PATH`.
 
-## Automatic GitHub Pages Deploy (GitHub Actions)
+## Automatic GitHub Pages Deploy
 
-This repo includes `.github/workflows/deploy.yml`, which runs automatic GitHub Pages deployment on every push to the `main` branch. The workflow installs Node, installs dependencies, builds with `VITE_BASE_PATH=/${{ github.event.repository.name }}/ npm run build`, then publishes the Pages artifact/deploy steps.
+`.github/workflows/deploy.yml` runs automatic GitHub Pages deployment on every push to `main`. The workflow installs Node, installs dependencies, builds with `VITE_BASE_PATH=/${{ github.event.repository.name }}/ npm run build`, then publishes the Pages artifact.
 
 ## Manual `gh-pages` Deployment
 
-Use these steps as a **manual alternative** to automatic GitHub Actions deployment:
-
-1. Ensure your `main` (or working) branch is up to date.
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
+1. Ensure your branch is up to date.
+2. Install dependencies with `npm install`.
 3. Build with the correct base path:
 
    ```bash
    VITE_BASE_PATH=/<repo>/ npm run build
    ```
 
-4. Publish `dist/` to the `gh-pages` branch:
+4. Publish `dist/`:
 
    ```bash
    npx gh-pages -d dist
    ```
 
-   > Alternative: use `npm run deploy` if deploying to repository root.
-
-5. In GitHub settings, go to **Settings → Pages** and set source to `gh-pages`.
+5. In GitHub settings, open **Settings → Pages** and set the source to `gh-pages` when using the branch method.
 6. Open the published URL and test the app.
 
-## Known Limitations of Browser-Based PDF Export
+## Document Engine Limitations
 
-- **Rendering differences:** PDF output can vary slightly by browser engine and OS.
-- **Very long documents:** Large content may increase memory use and export time.
-- **Page breaks:** Complex tables/code blocks may not always break perfectly.
-- **Font/CORS effects:** External fonts/images may fail to load due to CORS.
-- **Not a full print engine:** Browser-based output may be less deterministic than professional desktop publishing tools.
+- **Very large documents:** Layout and PDF generation run on the browser's main thread and can take time or memory for large files.
+- **External images:** Remote images must allow CORS. Blocked, unsupported, or oversized images are replaced with a placeholder and reported after export.
+- **Image limits:** Up to 16 standalone PNG/JPEG images, each under 10 MB, can be embedded in one export.
+- **Inline images:** Images mixed into a paragraph are represented as text placeholders; standalone image blocks are embedded.
+- **Raw HTML:** Raw HTML nodes are not rendered in the PDF.
+- **Complex layout:** The engine handles standard Markdown documents, not arbitrary desktop-publishing layouts, floating objects, or multi-column sections.
+- **Preview differences:** The live preview is styled HTML; the PDF uses its own document styles and pagination.
 
 ## License
 
-No license file has been defined for this repository yet.
+No project license file has been defined for this repository yet. JetBrains Mono is distributed under the SIL Open Font License; its license is included at `src/assets/fonts/JetBrainsMono-OFL.txt`.
