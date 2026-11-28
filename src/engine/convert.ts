@@ -18,6 +18,7 @@ import type {
   RootContent,
   Table,
 } from 'mdast';
+import { splitTextWithEmoji } from './emoji';
 import type { DocumentSettings } from './types';
 
 const INK = '#201d14';
@@ -64,8 +65,10 @@ function inlineContent(
 
   return nodes.map((node): Content => {
     switch (node.type) {
-      case 'text':
-        return styledText(node.value, inheritedStyle);
+      case 'text': {
+        const parts = splitTextWithEmoji(node.value, inheritedStyle);
+        return parts.length === 1 ? parts[0] : { text: parts };
+      }
       case 'strong':
         return { text: inlineContent(node.children, context, { ...inheritedStyle, bold: true }) };
       case 'emphasis':
@@ -80,11 +83,12 @@ function inlineContent(
         };
       case 'inlineCode':
         return {
-          text: node.value,
-          ...inheritedStyle,
-          font: 'JetBrainsMono',
-          fontSize: Math.max(8, (inheritedStyle.fontSize ?? context.settings.fontSize) - 0.5),
-          background: '#efe9da',
+          text: splitTextWithEmoji(node.value, {
+            ...inheritedStyle,
+            font: 'JetBrainsMono',
+            fontSize: Math.max(8, (inheritedStyle.fontSize ?? context.settings.fontSize) - 0.5),
+            background: '#efe9da',
+          }),
         };
       case 'link': {
         const children = inlineContent(node.children, context, inheritedStyle);
@@ -224,7 +228,10 @@ function convertBlock(node: RootContent, context: ConversionContext): Content[] 
       return [{
         table: {
           body: [[{
-            text: node.value || '',
+            text: splitTextWithEmoji(node.value || '', {
+              font: 'JetBrainsMono',
+              fontSize: Math.max(8, context.settings.fontSize - 1),
+            }),
             style: 'codeBlock',
             fillColor: INK,
             border: [false, false, false, false],

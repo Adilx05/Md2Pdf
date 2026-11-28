@@ -3,6 +3,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import pdfFonts from 'pdfmake/build/vfs_fonts.js';
 import jetBrainsMonoBoldUrl from '../assets/fonts/JetBrainsMono-Bold.ttf?url';
 import jetBrainsMonoRegularUrl from '../assets/fonts/JetBrainsMono-Regular.ttf?url';
+import notoEmojiRegularUrl from '../assets/fonts/NotoEmoji-Regular.ttf?url';
 
 let initialization: Promise<void> | null = null;
 
@@ -28,12 +29,14 @@ function initializePdfMake(): Promise<void> {
     initialization = Promise.all([
       loadFontAsBase64(jetBrainsMonoRegularUrl),
       loadFontAsBase64(jetBrainsMonoBoldUrl),
-    ]).then(([regular, bold]) => {
+      loadFontAsBase64(notoEmojiRegularUrl),
+    ]).then(([regular, bold, emoji]) => {
       pdfMake.addFontContainer({
         vfs: {
           ...pdfFonts,
           'JetBrainsMono-Regular.ttf': regular,
           'JetBrainsMono-Bold.ttf': bold,
+          'NotoEmoji-Regular.ttf': emoji,
         },
         fonts: {
           JetBrainsMono: {
@@ -41,6 +44,12 @@ function initializePdfMake(): Promise<void> {
             bold: 'JetBrainsMono-Bold.ttf',
             italics: 'JetBrainsMono-Regular.ttf',
             bolditalics: 'JetBrainsMono-Bold.ttf',
+          },
+          NotoEmoji: {
+            normal: 'NotoEmoji-Regular.ttf',
+            bold: 'NotoEmoji-Regular.ttf',
+            italics: 'NotoEmoji-Regular.ttf',
+            bolditalics: 'NotoEmoji-Regular.ttf',
           },
         },
       });
