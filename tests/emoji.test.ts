@@ -26,6 +26,12 @@ for (const { name, input, expected } of emojiCases) {
   });
 }
 
+test('splitTextWithEmoji preserves color-emoji sequences as invisible placement markers', () => {
+  assert.deepEqual(splitTextWithEmoji('❤️', {}, 'color'), [
+    { text: '❤️', font: 'NotoEmoji', opacity: 0 },
+  ]);
+});
+
 test('splitTextWithEmoji leaves ordinary Turkish text unchanged', () => {
   assert.deepEqual(splitTextWithEmoji('Türkçe metin ışık', {}), ['Türkçe metin ışık']);
 });

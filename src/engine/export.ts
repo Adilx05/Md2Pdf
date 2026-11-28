@@ -1,5 +1,7 @@
 import { parseFrontmatter } from '../utils/frontmatter';
 import { createDocumentDefinition } from './convert';
+import { detectEmojiMode } from './emojiCanvas';
+import { containsEmoji } from './emoji';
 import { resolveMarkdownImages } from './images';
 import { parseMarkdown } from './markdown';
 import { createPdfBlob } from './pdfmakeRuntime';
@@ -44,8 +46,15 @@ export async function exportMarkdownToPdf(options: ExportDocumentOptions): Promi
 
   const root = parseMarkdown(content);
   const warnings = await resolveMarkdownImages(root);
-  const definition = createDocumentDefinition(root, settings, data, fileName);
-  const blob = await createPdfBlob(definition);
+  const emojiMode = containsEmoji(content) ? await detectEmojiMode() : 'mono';
+  const definition = createDocumentDefinition(root, settings, data, fileName, emojiMode);
+  let blob = await createPdfBlob(definition);
+
+  if (emojiMode === 'color') {
+    const { applyColorEmoji } = await import('./colorEmoji');
+    blob = await applyColorEmoji(blob);
+  }
+
   downloadBlob(blob, safeFileName(fileName));
 
   return { warnings };

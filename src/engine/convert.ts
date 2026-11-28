@@ -18,7 +18,7 @@ import type {
   RootContent,
   Table,
 } from 'mdast';
-import { splitTextWithEmoji } from './emoji';
+import { splitTextWithEmoji, type EmojiMode } from './emoji';
 import type { DocumentSettings } from './types';
 
 const INK = '#201d14';
@@ -32,6 +32,7 @@ interface ConversionContext {
   settings: DocumentSettings;
   contentWidth: number;
   footnoteNumbers: Map<string, number>;
+  emojiMode: EmojiMode;
 }
 
 function nodeText(node: Nodes): string {
@@ -66,7 +67,7 @@ function inlineContent(
   return nodes.map((node): Content => {
     switch (node.type) {
       case 'text': {
-        const parts = splitTextWithEmoji(node.value, inheritedStyle);
+        const parts = splitTextWithEmoji(node.value, inheritedStyle, context.emojiMode);
         return parts.length === 1 ? parts[0] : { text: parts };
       }
       case 'strong':
@@ -88,7 +89,7 @@ function inlineContent(
             font: 'JetBrainsMono',
             fontSize: Math.max(8, (inheritedStyle.fontSize ?? context.settings.fontSize) - 0.5),
             background: '#efe9da',
-          }),
+          }, context.emojiMode),
         };
       case 'link': {
         const children = inlineContent(node.children, context, inheritedStyle);
@@ -219,11 +220,29 @@ function convertBlock(node: RootContent, context: ConversionContext): Content[] 
       }];
     case 'blockquote':
       return [{
-        stack: convertBlocks(node.children, context),
-        fillColor: PAPER,
-        color: MUTED_INK,
-        margin: [12, 8, 0, 10],
-      }];
+        table: {
+          body: [[
+            { text: '', fillColor: '#de8325', border: [false, false, false, false] },
+            {
+              stack: convertBlocks(node.children, context),
+              fillColor: PAPER,
+              color: MUTED_INK,
+              border: [false, false, false, false],
+            },
+          ]],
+          widths: [3, context.contentWidth - 3],
+          layout: {
+            hLineWidth: () => 0,
+            vLineWidth: () => 0,
+            paddingLeft: (columnIndex: number) => columnIndex === 0 ? 0 : 10,
+            paddingRight: (columnIndex: number) => columnIndex === 0 ? 0 : 8,
+            paddingTop: () => 6,
+            paddingBottom: () => 6,
+            defaultBorder: [false, false, false, false],
+          },
+        },
+        margin: [0, 4, 0, 12],
+      } as unknown as Content];
     case 'code':
       return [{
         table: {
@@ -231,7 +250,7 @@ function convertBlock(node: RootContent, context: ConversionContext): Content[] 
             text: splitTextWithEmoji(node.value || '', {
               font: 'JetBrainsMono',
               fontSize: Math.max(8, context.settings.fontSize - 1),
-            }),
+            }, context.emojiMode),
             style: 'codeBlock',
             fillColor: INK,
             border: [false, false, false, false],
@@ -320,6 +339,7 @@ export function createDocumentDefinition(
   settings: DocumentSettings,
   metadata: Record<string, string>,
   fileName: string,
+  emojiMode: EmojiMode = 'mono',
 ): TDocumentDefinitions {
   const footnoteDefinitions = root.children.filter((node) => node.type === 'footnoteDefinition');
   const footnoteNumbers = new Map(footnoteDefinitions.map((node, index) => [node.identifier, index + 1]));
@@ -327,6 +347,7 @@ export function createDocumentDefinition(
     settings,
     contentWidth: contentWidth(settings),
     footnoteNumbers,
+    emojiMode,
   };
 
   const content = convertBlocks(root.children, context);
