@@ -17,7 +17,7 @@ Unlike screenshot-based converters, Md2Pdf builds a structured document and lays
 - A4 or Letter paper, portrait or landscape orientation
 - Adjustable margins, text size, and optional page numbers
 - Text-based PDF export with embedded fonts and document metadata
-- Unicode emoji rendering with an embedded Noto Emoji font
+- Color emoji rendering through the browser's native emoji font, with a monochrome fallback
 - Standalone PNG/JPEG embedding with clear warnings for unsupported images
 - Local autosave for the document, file name, and page settings
 - Content clearing and word count display
@@ -32,8 +32,9 @@ Unlike screenshot-based converters, Md2Pdf builds a structured document and lays
 - **react-markdown + remark-gfm** — live HTML preview
 - **unified + remark-parse + remark-gfm** — structured Markdown document parsing
 - **pdfmake** — browser-based document layout and PDF generation
+- **PDF.js + pdf-lib** — color emoji placement in the generated PDF
 - **JetBrains Mono** — embedded Unicode code font (SIL Open Font License)
-- **Noto Emoji** — embedded monochrome Unicode emoji font (SIL Open Font License)
+- **Noto Emoji** — embedded Unicode emoji metrics and fallback font (SIL Open Font License)
 - **GitHub Actions** — automatic GitHub Pages deployment
 
 The PDF engine and its fonts are loaded only when the user exports a document.
@@ -74,7 +75,7 @@ Run the emoji unit and real-PDF integration tests:
 npm test
 ```
 
-The suite covers simple emoji, flags, ZWJ sequences, skin-tone modifiers, keycaps, mixed inline text, headings, links, inline code, fenced code, and the generated PDF's emoji font usage.
+The suite covers simple emoji, flags, ZWJ sequences, skin-tone modifiers, keycaps, color-placement markers, mixed inline text, headings, links, inline code, fenced code, blockquote accent bars, and the generated PDF's emoji font usage.
 
 ## How the Document Engine Works
 
@@ -96,6 +97,8 @@ The main engine modules are:
 - `src/engine/images.ts` — safe image loading and validation
 - `src/engine/convert.ts` — document styles, blocks, lists, tables, code, and footnotes
 - `src/engine/pdfmakeRuntime.ts` — browser PDF runtime and embedded fonts
+- `src/engine/emojiCanvas.ts` — native color emoji rasterization and capability detection
+- `src/engine/colorEmoji.ts` — PDF.js text positioning and pdf-lib image placement
 - `src/engine/export.ts` — PDF generation and download
 - `src/utils/storage.ts` — local workspace persistence
 
@@ -177,6 +180,7 @@ In this repo, `vite.config.ts` detects the repository name in CI (`GITHUB_REPOSI
 - **External images:** Remote images must allow CORS. Blocked, unsupported, or oversized images are replaced with a placeholder and reported after export.
 - **Image limits:** Up to 16 standalone PNG/JPEG images, each under 10 MB, can be embedded in one export.
 - **Inline images:** Images mixed into a paragraph are represented as text placeholders; standalone image blocks are embedded.
+- **Color emoji:** Color output uses the browser/OS emoji font. If no color emoji font is available, the embedded Noto Emoji fallback is used.
 - **Raw HTML:** Raw HTML nodes are not rendered in the PDF.
 - **Complex layout:** The engine handles standard Markdown documents, not arbitrary desktop-publishing layouts, floating objects, or multi-column sections.
 - **Preview differences:** The live preview is styled HTML; the PDF uses its own document styles and pagination.
